@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herolet | Herovation</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --accent: #2997ff;
+            --nav-bg: rgba(0, 0, 0, 0.8);
+        }
+
+        /* Scroll Snap ve Smooth Scroll eklendi */
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory; /* Apple tarzı ekrana oturma efekti */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Navigation - Yazılar büyütüldü */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            display: flex;
+            justify-content: center;
+            padding: 20px 0; /* Menü biraz daha genişletildi */
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 18px; /* 12px'den 18px'e çıkarıldı, hocanın gözünden kaçmaz */
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin: 0 30px;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        nav a:hover {
+            opacity: 1;
+        }
+
+        /* Bölümlerin ekrana tam oturması için ayarlar */
+        .snap-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            scroll-snap-align: start; /* Kaydırıldığında buraya kenetlenir */
+            scroll-snap-stop: always; /* Hızlı kaydırmada aradaki bölümleri atlamayı zorlaştırır */
+        }
+
+        /* Hero Section */
+        .hero {
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 80px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            margin: 0;
+            background: linear-gradient(90deg, #fff, #86868b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero h2 {
+            font-size: 28px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 10px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            background-color: var(--text-main);
+            color: var(--bg-color);
+            padding: 14px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.3s, background-color 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background-color: #ffffff;
+        }
+
+        /* Modal for Image */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(41, 151, 255, 0.2);
+        }
+
+        .close-btn {
+            margin-top: 30px;
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Content Sections */
+        .content-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .snap-section h3 {
+            font-size: 52px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            margin-top: 0;
+        }
+
+        .snap-section p.subtitle {
+            font-size: 22px;
+            line-height: 1.5;
+            color: var(--text-muted);
+            font-weight: 400;
+            max-width: 800px;
+            margin: 0 auto 50px auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: #111111;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: left;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h4 {
+            font-size: 24px;
+            margin: 0 0 15px 0;
+            color: #ffffff;
+        }
+
+        .card p {
+            font-size: 17px;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        footer {
+            scroll-snap-align: end;
+            border-top: 1px solid #333;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#hero">Overview</a>
+        <a href="#technology">Technology</a>
+        <a href="#team">Team</a>
+    </nav>
+
+    <section id="hero" class="snap-section hero">
+        <h1>Herolet.</h1>
+        <h2>Profound heart health. Pure PPG.</h2>
+        <button class="btn" onclick="openModal()">View the Device</button>
+    </section>
+
+    <div id="imageModal" class="modal">
+        <img src="herolet.jpeg" alt="Herolet Device">
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+
+    <section id="technology" class="snap-section">
+        <div class="content-container">
+            <h3>Revolutionary Detection.</h3>
+            <p class="subtitle">We've disrupted the workflow. By using an advanced 1D Bidirectional GRU network, Herolet detects Atrial Fibrillation directly from the optical PPG signal. No ECG hardware required. Passive, continuous, and completely autonomous.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>Only PPG</h4>
+                    <p>A simple light-based MAX30102 sensor replaces complex ECG hardware, drastically reducing costs and improving wearability.</p>
+                </div>
+                <div class="card">
+                    <h4>Deep Learning</h4>
+                    <p>Powered by TFLite on mobile, our AI processes complex wrist data instantly, filtering motion artifacts with an ADXL345 accelerometer.</p>
+                </div>
+                <div class="card">
+                    <h4>Accessible</h4>
+                    <p>Designed for global reach. Bringing critical heart screening to populations who previously couldn't afford luxury wearables.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="snap-section">
+        <div class="content-container">
+            <h3>The minds behind the mission.</h3>
+            <p class="subtitle">A full-stack engineering team combining low-level hardware constraints with cutting-edge AI architectures.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>Muhammet Böler</h4>
+                    <p>CEO & Mobile App Lead. Architect of Android BLE systems for real-time data handling.</p>
+                </div>
+                <div class="card">
+                    <h4>Muhammed Ali Açıkgöz</h4>
+                    <p>CFO & AI Lead. Directing financial strategy and pioneering wrist-based deep learning models.</p>
+                </div>
+                <div class="card">
+                    <h4>Harun Yahya Tamar</h4>
+                    <p>CTO & Embedded Lead. Master of hardware engineering and FreeRTOS embedded firmware.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Herovation. Wearable Health Technology.</p>
+    </footer>
+
+    <script>
+        const modal = document.getElementById('imageModal');
+
+        function openModal() {
+            modal.style.display = 'flex';
+            // Geçiş için reflow tetikleme
+            void modal.offsetWidth; 
+            modal.classList.add('show');
+            // Modal açıkken arkadaki sayfanın kaymasını engelle
+            document.documentElement.style.overflow = 'hidden'; 
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.documentElement.style.overflow = '';
+            }, 400); 
+        }
+
+        // Siyah arka plana tıklandığında da kapat
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>
